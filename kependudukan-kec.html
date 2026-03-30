@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Data Kependudukan Kecamatan</title>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+body{
+font-family:Arial;
+padding:20px;
+background:#f4f6fb;
+}
+
+h3{text-align:center;margin-bottom:20px}
+.filter-div{margin-bottom:15px}
+
+select,button{
+padding:6px 8px;
+margin-right:10px;
+border-radius:4px;
+border:1px solid #ccc;
+}
+
+button{
+background:#0d47a1;
+color:white;
+cursor:pointer;
+}
+button:hover{background:#1565c0}
+
+table{
+border-collapse:collapse;
+width:100%;
+font-size:12px;
+background:white;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:4px;
+text-align:center;
+}
+
+thead th{background:#0d47a1;color:white}
+thead tr:nth-child(2) th{background:#1565c0;color:white}
+tbody tr:hover{background:#f1f6ff}
+
+tfoot td{
+font-weight:bold;
+background:#e3f0ff;
+}
+
+.table-wrapper{
+overflow:auto;
+box-shadow:0 4px 12px rgba(0,0,0,0.05);
+border-radius:6px;
+}
+
+canvas{margin-top:30px}
+</style>
+</head>
+<body>
+
+<div id="main-content"></div>
+
+<script>
+
+// ================= DATA =================
+
+const desaList=[
+"CURAHPOH","JETIS","KUPANG","LOCARE","PAKUWESI",
+"PENAMBANGAN","PETUNG","PONCOGATI","SELOLEMBU",
+"SUMBER SALAK","SUMBER SUKO","CURAHDAMI"
+];
+
+const bulanList=[
+"Januari","Februari","Maret","April","Mei","Juni",
+"Juli","Agustus","September","Oktober","November","Desember"
+];
+
+const tahunList=[2026,2027,2028,2029,2030];
+
+const fields=[
+{key:"penduduk_awal",label:"Penduduk Awal Bulan ini"},
+{key:"lahir",label:"Lahir Bulan ini"},
+{key:"meninggal",label:"Meninggal Bulan ini"},
+{key:"pendatang",label:"Pendatang Bulan ini"},
+{key:"pindah",label:"Pindah Bulan ini"}
+];
+
+let data=JSON.parse(localStorage.getItem("dataKependudukan"))||{kependudukan:{}};
+
+// ================= MAIN =================
+
+function dataKecamatan(){
+
+const c=document.getElementById("main-content");
+
+c.innerHTML=`
+<h3>
+DATA KEPENDUDUKAN<br>
+<span style="font-size:16px;font-weight:normal;">
+KECAMATAN CURAHDAMI KABUPATEN BONDOWOSO
+</span>
+</h3>
+
+<div class="filter-div">
+<label>Bulan:</label>
+<select class="filterBulan">
+<option value="">-- Semua Bulan --</option>
+${bulanList.map(b=>`<option>${b}</option>`).join('')}
+</select>
+
+<label>Tahun:</label>
+<select class="filterTahun">
+<option value="">-- Semua Tahun --</option>
+${tahunList.map(t=>`<option>${t}</option>`).join('')}
+</select>
+
+<button class="btnFilter">Filter</button>
+<button class="btnPDF">Export PDF</button>
+</div>
+
+<div class="table-wrapper">
+<table id="tableKecamatan">
+<thead>
+<tr>
+<th>No</th>
+<th>Desa</th>
+<th>Bulan</th>
+<th>Tahun</th>
+${fields.map(f=>`<th colspan="3">${f.label}</th>`).join('')}
+<th colspan="3">Penduduk Akhir</th>
+</tr>
+<tr>
+<th></th><th></th><th></th><th></th>
+${fields.map(()=>`<th>L</th><th>P</th><th>L+P</th>`).join('')}
+<th>L</th><th>P</th><th>L+P</th>
+</tr>
+</thead>
+<tbody id="tbKecamatan"></tbody>
+<tfoot id="tfootKecamatan"></tfoot>
+</table>
+</div>
+
+<canvas id="chartKecamatan"></canvas>
+`;
+
+render();
+
+document.querySelector('.btnFilter').onclick=render;
+document.querySelector('.btnPDF').onclick=exportPDF;
+}
+
+// ================= RENDER =================
+
+function render(){
+
+const tb=document.getElementById("tbKecamatan");
+const tf=document.getElementById("tfootKecamatan");
+const filterB=document.querySelector('.filterBulan').value;
+const filterT=document.querySelector('.filterTahun').value;
+
+tb.innerHTML="";
+tf.innerHTML="";
+
+let no=0;
+
+let totalField={};
+fields.forEach(f=>{ totalField[f.key]={l:0,p:0,t:0}; });
+
+let totalAkhir={l:0,p:0,t:0};
+let grafikData={};
+desaList.forEach(d=>grafikData[d]=0);
+
+desaList.forEach(desa=>{
+
+const rows=(data.kependudukan?.[desa]||[]).filter(r=>
+(filterB===""||r.bulan===filterB) &&
+(filterT===""||r.tahun==filterT)
+);
+
+rows.forEach(r=>{
+no++;
+
+let akhirL=(r.penduduk_awal?.l||0)+(r.lahir?.l||0)+(r.pendatang?.l||0)
+-((r.meninggal?.l||0)+(r.pindah?.l||0));
+
+let akhirP=(r.penduduk_awal?.p||0)+(r.lahir?.p||0)+(r.pendatang?.p||0)
+-((r.meninggal?.p||0)+(r.pindah?.p||0));
+
+let akhirT=akhirL+akhirP;
+
+fields.forEach(f=>{
+const l=Number(r[f.key]?.l||0);
+const p=Number(r[f.key]?.p||0);
+totalField[f.key].l+=l;
+totalField[f.key].p+=p;
+totalField[f.key].t+=l+p;
+});
+
+totalAkhir.l+=akhirL;
+totalAkhir.p+=akhirP;
+totalAkhir.t+=akhirT;
+grafikData[desa]+=akhirT;
+
+tb.innerHTML+=`
+<tr>
+<td>${no}</td>
+<td>${desa}</td>
+<td>${r.bulan}</td>
+<td>${r.tahun}</td>
+${fields.map(f=>`
+<td>${r[f.key]?.l||0}</td>
+<td>${r[f.key]?.p||0}</td>
+<td>${(r[f.key]?.l||0)+(r[f.key]?.p||0)}</td>
+`).join('')}
+<td>${akhirL}</td>
+<td>${akhirP}</td>
+<td>${akhirT}</td>
+</tr>`;
+});
+
+});
+
+tf.innerHTML=`
+<tr>
+<td colspan="4">TOTAL</td>
+${fields.map(f=>`
+<td>${totalField[f.key].l}</td>
+<td>${totalField[f.key].p}</td>
+<td>${totalField[f.key].l + totalField[f.key].p}</td>
+`).join('')}
+<td>${totalAkhir.l}</td>
+<td>${totalAkhir.p}</td>
+<td>${totalAkhir.t}</td>
+</tr>`;
+
+// ===== CHART =====
+if(window.myChart) window.myChart.destroy();
+
+window.myChart = new Chart(
+document.getElementById("chartKecamatan"),
+{
+type: 'bar',
+data: {
+labels: Object.keys(grafikData),
+datasets: [{
+label: "Total Penduduk Akhir",
+data: Object.values(grafikData),
+backgroundColor: [
+'#1a73e8',
+'#34a853',
+'#fbbc05',
+'#ea4335',
+'#9c27b0',
+'#ff9800',
+'#00acc1',
+'#8bc34a',
+'#ff5722',
+'#3f51b5',
+'#795548',
+'#607d8b'
+],
+borderColor: [
+'#0d47a1',
+'#1b5e20',
+'#f57f17',
+'#b71c1c',
+'#4a148c',
+'#e65100',
+'#006064',
+'#33691e',
+'#bf360c',
+'#1a237e',
+'#3e2723',
+'#263238'
+],
+borderWidth: 1
+}]
+},
+options: {
+responsive: true,
+plugins: { legend: { display: false } },
+scales: { y: { beginAtZero: true } }
+}
+}
+);
+
+}
+
+// ================= EXPORT PDF =================
+function exportPDF(){
+
+const { jsPDF } = window.jspdf;
+
+const doc = new jsPDF({
+orientation: "landscape",
+unit: "mm",
+format: "a4"
+});
+
+const pageWidth = doc.internal.pageSize.getWidth();
+
+// ===== HEADER =====
+// ===== HEADER BERTINGKAT =====
+
+const filterB = document.querySelector('.filterBulan').value || "-";
+const filterT = document.querySelector('.filterTahun').value || "-";
+
+doc.setFont("helvetica","bold");
+doc.setFontSize(14);
+doc.text("LAPORAN KEPENDUDUKAN", pageWidth/2, 15, {align:'center'});
+
+doc.setFontSize(13);
+doc.text("KECAMATAN CURAHDAMI", pageWidth/2, 23, {align:'center'});
+
+doc.setFont("helvetica","normal");
+doc.setFontSize(12);
+doc.text("BULAN : " + filterB + " " + filterT, pageWidth/2, 31, {align:'center'});
+
+// ===== LAMPIRAN BOX =====
+const lampiranWidth = 60;
+const lampiranX = pageWidth - lampiranWidth - 15;
+
+doc.setFillColor(200,200,200);
+doc.rect(lampiranX, 12, lampiranWidth, 10, "F");
+
+doc.setFontSize(11);
+doc.text("LAMPIRAN B-2", lampiranX + lampiranWidth/2, 18, {align:"center"});
+doc.setFont("helvetica","normal");
+doc.text("WNRI + WNA", lampiranX + lampiranWidth/2, 28, {align:"center"});
+
+// ===== CLONE TABEL =====
+const originalTable = document.getElementById("tableKecamatan");
+const clone = originalTable.cloneNode(true);
+
+// ===== HAPUS KOLOM BULAN (2) & TAHUN (3) =====
+Array.from(clone.rows).forEach(row=>{
+if(row.cells.length > 3){
+row.deleteCell(3); // hapus Tahun dulu
+row.deleteCell(2); // lalu Bulan
+}
+});
+
+// ===== EXPORT DENGAN autoTable (SEPERTI SEMULA) =====
+doc.autoTable({
+html: clone,
+startY: 40,
+styles:{fontSize:7,halign:'center'},
+headStyles:{fillColor:[13,71,161]},
+theme:'grid'
+});
+
+// ===== TTD =====
+const posisiTTD = doc.lastAutoTable.finalY + 10;
+
+const blockWidth = 70;
+const centerBlockX = pageWidth - blockWidth/2 - 15;
+
+const today = new Date();
+const tanggalCetak = today.toLocaleDateString("id-ID", {
+day:"2-digit",
+month:"long",
+year:"numeric"
+});
+
+doc.setFontSize(10);
+doc.text("Curahdami, " + tanggalCetak, centerBlockX, posisiTTD, {align:"center"});
+doc.text("KEPALA KECAMATAN", centerBlockX, posisiTTD + 6, {align:"center"});
+
+doc.setFont("helvetica","bold");
+doc.text("Guruh Purnama Putra, S.Sos., M.Si.", centerBlockX, posisiTTD + 46, {align:"center"});
+
+doc.setFont("helvetica","normal");
+doc.text("NIP. 19XXXXXXXXXXXXXX", centerBlockX, posisiTTD + 52, {align:"center"});
+
+doc.save("Laporan_Kependudukan_Kecamatan.pdf");
+}
+dataKecamatan();
+
+</script>
+</body>
+</html>

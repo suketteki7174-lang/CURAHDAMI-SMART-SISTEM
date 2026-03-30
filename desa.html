@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Desa</title>
+
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body,html{height:100%;font-family:Arial,sans-serif;color:white;}
+
+/* BACKGROUND */
+.slider{
+    position:relative;
+    height:100vh;
+    width:100%;
+    overflow:hidden;
+}
+
+.slide{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background-size:cover;
+    background-position:center;
+    opacity:0;
+    transition:opacity 1.5s;
+}
+
+.active{opacity:1;}
+
+.overlay{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    z-index:1;
+}
+
+/* TITLE */
+.title{
+    position:absolute;
+    top:45%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:2;
+    text-align:center;
+}
+
+.title h1{
+    font-size:48px;
+    letter-spacing:3px;
+}
+
+.title p{
+    margin-top:10px;
+    font-size:18px;
+}
+
+/* MENU */
+.menu{
+    margin-top:30px;
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+/* CARD */
+.card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:18px 22px;
+    border-radius:16px;
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+    width:240px;
+    backdrop-filter:blur(6px);
+    box-shadow:0 4px 15px rgba(0,0,0,0.3);
+}
+
+/* WARNA */
+.card-blue{background:linear-gradient(135deg,#1e88e5,#42a5f5);}
+.card-green{background:linear-gradient(135deg,#43a047,#66bb6a);}
+.card-purple{background:linear-gradient(135deg,#8e24aa,#ba68c8);}
+.card-orange{background:linear-gradient(135deg,#fb8c00,#ffb74d);}
+.card-red{background:linear-gradient(135deg,#e53935,#ef5350);}
+.card-cyan{background:linear-gradient(135deg,#00acc1,#26c6da);}
+.card-yellow{background:linear-gradient(135deg,#fbc02d,#ffee58);}
+.card-pink{background:linear-gradient(135deg,#ec407a,#f48fb1);} /* POSYANDU */
+
+/* HOVER */
+.card:hover{
+    transform:translateY(-6px) scale(1.05);
+    box-shadow:0 0 20px rgba(255,255,255,0.5);
+}
+
+/* ICON */
+.icon{
+    font-size:32px;
+    margin-bottom:8px;
+}
+
+.card:hover i{
+    text-shadow:0 0 15px white;
+}
+
+/* BACK BUTTON */
+.btn-back{
+    position:absolute;
+    top:20px;
+    left:20px;
+    z-index:3;
+}
+
+.back-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    border-radius:8px;
+    text-decoration:none;
+    color:white;
+    background:rgba(0,0,0,0.6);
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.3);
+}
+
+/* BANNER */
+.berkah-container{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    height:80px;
+    background:rgba(0,0,0,0.9);
+    overflow:hidden;
+}
+
+.berkah-track{
+    display:flex;
+    width:max-content;
+    animation:scroll 18s linear infinite;
+}
+
+.berkah-item{
+    display:flex;
+    align-items:center;
+    gap:30px;
+    padding:0 60px;
+}
+
+.berkah-item img{height:55px;}
+
+.berkah-item span{
+    font-size:24px;
+    font-weight:bold;
+    color:gold;
+}
+
+@keyframes scroll{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACK -->
+<div class="btn-back">
+    <a href="index.html" class="back-btn">
+        <i class='bx bx-arrow-back'></i> Kembali
+    </a>
+</div>
+
+<!-- BACKGROUND -->
+<div class="slider">
+    <div class="slide active" style="background-image:url('bg1.png');"></div>
+    <div class="slide" style="background-image:url('bg2.png');"></div>
+    <div class="slide" style="background-image:url('bg3.png');"></div>
+
+    <div class="overlay"></div>
+
+    <div class="title">
+        <h1 id="namaDesa">DESA</h1>
+        <p>CURAHDAMI SMART SISTEM</p>
+
+        <div class="menu">
+
+            <a id="linkKepen" href="#" class="card card-blue">
+                <div class="icon"><i class='bx bx-data'></i></div>
+                Data Kependudukan
+            </a>
+
+            <a id="linkBantuan" href="#" class="card card-green">
+                <div class="icon"><i class='bx bx-donate-heart'></i></div>
+                Data Bantuan
+            </a>
+
+            <a id="linkKondisi" href="#" class="card card-purple">
+                <div class="icon"><i class='bx bx-user-pin'></i></div>
+                Kondisi Khusus
+            </a>
+
+            <a id="linkProduk" href="#" class="card card-orange">
+                <div class="icon"><i class='bx bx-id-card'></i></div>
+                Produkcapil
+            </a>
+
+            <a id="linkUMKM" href="#" class="card card-red">
+                <div class="icon"><i class='bx bx-store'></i></div>
+                Data UMKM
+            </a>
+
+            <a id="linkAkses" href="#" class="card card-cyan">
+                <div class="icon"><i class='bx bx-health'></i></div>
+                Akses Kesehatan
+            </a>
+
+            <a id="linkJalan" href="#" class="card card-yellow">
+                <div class="icon"><i class='bx bx-map'></i></div>
+                Infrastruktur Jalan
+            </a>
+
+            <!-- 🔥 POSYANDU -->
+            <a id="linkPosyandu" href="#" class="card card-pink">
+                <div class="icon"><i class='bx bx-plus-medical'></i></div>
+                Data Posyandu
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<!-- BANNER -->
+<div class="berkah-container">
+    <div class="berkah-track">
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+    </div>
+</div>
+
+<script>
+
+// SLIDER
+let slides=document.querySelectorAll('.slide');
+let index=0;
+setInterval(()=>{
+    slides[index].classList.remove('active');
+    index=(index+1)%slides.length;
+    slides[index].classList.add('active');
+},3000);
+
+// DATA DESA
+const daftarDesa=[
+"CURAHPOH","JETIS","KUPANG","LOCARE","PAKUWESI",
+"PENAMBANGAN","PETUNG","PONCOGATI","SELOLEMBU",
+"SUMBER SALAK","SUMBER SUKO","CURAHDAMI"
+];
+
+const urlParams=new URLSearchParams(window.location.search);
+let wilayah=urlParams.get('wilayah');
+
+if(wilayah){wilayah=wilayah.toUpperCase();}
+if(!daftarDesa.includes(wilayah)){wilayah="LOCARE";}
+
+// SET JUDUL
+document.getElementById("namaDesa").innerText="DESA "+wilayah;
+document.getElementById("pageTitle").innerText="Desa "+wilayah;
+
+// LINK
+document.getElementById("linkKepen").href = "kependudukan.html?wilayah="+wilayah;
+document.getElementById("linkBantuan").href = "bantuan.html?wilayah="+wilayah;
+document.getElementById("linkKondisi").href = "kondisikhusus.html?wilayah="+wilayah;
+document.getElementById("linkProduk").href = "produkcapil.html?wilayah="+wilayah;
+document.getElementById("linkUMKM").href = "umkm.html?wilayah="+wilayah;
+document.getElementById("linkAkses").href = "akses.html?wilayah="+wilayah;
+document.getElementById("linkJalan").href = "infra.html?wilayah="+wilayah;
+
+/* 🔥 POSYANDU LINK */
+document.getElementById("linkPosyandu").href = "posyandu.html?wilayah="+wilayah;
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI Kecamatan Curahdami</title>
+
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI';overflow:hidden;color:white;}
+
+/* BACKGROUND */
+.slider{position:fixed;width:100%;height:100%;z-index:-2;}
+.slide{position:absolute;width:100%;height:100%;background-size:cover;opacity:0;transition:1.5s;}
+.slide.active{opacity:1;}
+
+/* 🔥 FIX UTAMA */
+.overlay{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    z-index:1;
+    pointer-events:none; /* supaya tidak ganggu klik */
+}
+
+/* TITLE */
+.title{
+    position:absolute;
+    top:12%;
+    left:50%;
+    transform:translateX(-50%);
+    text-align:center;
+    width:100%;
+    z-index:3;
+}
+
+.title h1{font-size:34px;margin-bottom:8px;}
+.title h2{font-size:16px;opacity:0.85;}
+
+/* MENU */
+.menu{
+    position:absolute;
+    top:55%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:90%;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    z-index:3; /* 🔥 penting */
+}
+
+/* CARD */
+.card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    border-radius:16px;
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+    backdrop-filter:blur(8px);
+}
+
+/* WARNA */
+.card-blue{background:linear-gradient(135deg,#1e88e5,#42a5f5);}
+.card-green{background:linear-gradient(135deg,#43a047,#66bb6a);}
+.card-purple{background:linear-gradient(135deg,#8e24aa,#ba68c8);}
+.card-orange{background:linear-gradient(135deg,#fb8c00,#ffb74d);}
+.card-red{background:linear-gradient(135deg,#e53935,#ef5350);}
+.card-cyan{background:linear-gradient(135deg,#00acc1,#26c6da);}
+.card-yellow{background:linear-gradient(135deg,#fbc02d,#ffee58);}
+.card-pink{background:linear-gradient(135deg,#ec407a,#f48fb1);}
+
+/* HOVER */
+.card:hover{
+    transform:translateY(-6px) scale(1.04);
+    box-shadow:0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* ICON */
+.icon{
+    font-size:28px;
+    margin-bottom:6px;
+}
+
+.card:hover i{
+    text-shadow:0 0 15px white;
+}
+
+/* INPUT BERITA */
+.input-berita{
+    position:fixed;
+    top:10px;
+    right:10px;
+    background:#000a;
+    padding:10px;
+    border-radius:10px;
+    z-index:9999;
+}
+
+/* BANNER */
+.berkah-container{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    height:70px;
+    background:rgba(0,0,0,0.9);
+    overflow:hidden;
+    z-index:9999;
+}
+
+.berkah-track{
+    display:flex;
+    width:max-content;
+    animation:scroll 25s linear infinite;
+}
+
+.berkah-item{
+    padding:0 50px;
+    font-size:18px;
+}
+
+.berkah-item img{
+    height:45px;
+    margin:0 15px;
+}
+
+@keyframes scroll{
+from{transform:translateX(0);}
+to{transform:translateX(-50%);}
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.menu{grid-template-columns:repeat(2,1fr);}
+}
+
+@media(max-width:480px){
+.menu{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div class="slider">
+<div class="slide active" style="background-image:url('bg1.png')"></div>
+<div class="slide" style="background-image:url('bg2.png')"></div>
+<div class="slide" style="background-image:url('bg3.png')"></div>
+</div>
+
+<div class="overlay"></div>
+
+<!-- TITLE -->
+<div class="title">
+<h1>CURAHDAMI SMART SISTEM</h1>
+<h2>MENYAJIKAN DATA DESA SECARA CEPAT, AKURAT, DAN TERINTEGRASI</h2>
+</div>
+
+<!-- MENU -->
+<div class="menu" id="menu"></div>
+
+<!-- INPUT BERITA -->
+<div class="input-berita">
+<input type="text" id="inputBerita" placeholder="Tulis berita">
+<button onclick="tambahBerita()">Tambah</button>
+</div>
+
+<!-- BANNER -->
+<div class="berkah-container">
+<div class="berkah-track" id="beritaTrack"></div>
+</div>
+
+<script>
+
+// SLIDER
+let slides=document.querySelectorAll('.slide');
+let i=0;
+setInterval(()=>{
+slides[i].classList.remove('active');
+i=(i+1)%slides.length;
+slides[i].classList.add('active');
+},4000);
+
+// DATA DESA
+const desaList=[
+"LOCARE","CURAHPOH","KUPANG","JETIS","PAKUWESI",
+"PENAMBANGAN","PETUNG","PONCOGATI","SELOLEMBU",
+"SUMBER SALAK","SUMBER SUKO","CURAHDAMI"
+];
+
+// WARNA
+const warna=[
+"card-blue","card-green","card-purple","card-orange",
+"card-red","card-cyan","card-yellow","card-pink"
+];
+
+// ICON
+const icons=[
+"bx-map","bx-home","bx-map-pin","bx-building",
+"bx-home-heart","bx-leaf","bx-landscape","bx-star"
+];
+
+// RENDER MENU
+const menu=document.getElementById("menu");
+
+// 🔥 FIX TOTAL KECAMATAN
+menu.innerHTML+=`
+<a href="kecamatan.html" class="card card-blue">
+<div class="icon"><i class='bx bx-buildings'></i></div>
+Kecamatan
+</a>
+`;
+
+// DESA
+desaList.forEach((desa,index)=>{
+let warnaClass=warna[index % warna.length];
+let icon=icons[index % icons.length];
+
+menu.innerHTML+=`
+<a href="desa.html?wilayah=${desa}" class="card ${warnaClass}">
+<div class="icon"><i class='bx ${icon}'></i></div>
+${desa}
+</a>
+`;
+});
+
+// BERITA
+let dataBerita=JSON.parse(localStorage.getItem("berita"))||[
+"📢 Selamat datang di Sistem Informasi Kecamatan Curahdami"
+];
+
+function tampilkan(){
+let t=document.getElementById("beritaTrack");
+
+let hasil=dataBerita.map(text=>{
+let warna="white";
+if(text.includes("📢")) warna="gold";
+return `<span style="color:${warna}">${text}</span>`;
+}).join(" • ");
+
+let konten=`<img src="berkah.png"> ${hasil} <img src="berkah.png">`;
+
+t.innerHTML=`
+<div class="berkah-item">${konten}</div>
+<div class="berkah-item">${konten}</div>
+`;
+}
+
+tampilkan();
+
+function tambahBerita(){
+let val=document.getElementById("inputBerita").value.trim();
+if(val){
+dataBerita.unshift("📢 "+val);
+if(dataBerita.length>3){dataBerita=dataBerita.slice(0,3);}
+localStorage.setItem("berita",JSON.stringify(dataBerita));
+tampilkan();
+document.getElementById("inputBerita").value="";
+}
+}
+
+</script>
+
+</body>
+</html>

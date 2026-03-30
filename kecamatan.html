@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kecamatan</title>
+
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body,html{height:100%;font-family:Arial,sans-serif;color:white;}
+
+/* SLIDER */
+.slider{
+    position:relative;
+    height:100vh;
+    width:100%;
+    overflow:hidden;
+}
+
+.slide{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background-size:cover;
+    background-position:center;
+    opacity:0;
+    transition:opacity 1.5s;
+}
+
+.active{opacity:1;}
+
+.overlay{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    z-index:1;
+}
+
+/* TITLE */
+.title{
+    position:absolute;
+    top:45%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:2;
+    text-align:center;
+}
+
+.title h1{font-size:52px;}
+.title p{margin-top:10px;font-size:18px;}
+
+/* MENU */
+.menu{
+    margin-top:30px;
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+/* CARD */
+.card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:18px 22px;
+    border-radius:16px;
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+    width:240px;
+    backdrop-filter:blur(6px);
+}
+
+/* WARNA */
+.card-blue{background:linear-gradient(135deg,#1e88e5,#42a5f5);}
+.card-green{background:linear-gradient(135deg,#43a047,#66bb6a);}
+.card-purple{background:linear-gradient(135deg,#8e24aa,#ba68c8);}
+.card-orange{background:linear-gradient(135deg,#fb8c00,#ffb74d);}
+.card-red{background:linear-gradient(135deg,#e53935,#ef5350);}
+.card-cyan{background:linear-gradient(135deg,#00acc1,#26c6da);}
+.card-yellow{background:linear-gradient(135deg,#fbc02d,#ffee58);}
+
+/* HOVER */
+.card:hover{
+    transform:translateY(-6px) scale(1.05);
+    box-shadow:0 0 20px rgba(255,255,255,0.5);
+}
+
+/* ICON */
+.icon{
+    font-size:32px;
+    margin-bottom:8px;
+}
+
+.card:hover i{
+    text-shadow:0 0 15px white;
+}
+
+/* BACK */
+.btn-back{
+    position:absolute;
+    top:20px;
+    left:20px;
+    z-index:3;
+}
+
+.back-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    border-radius:8px;
+    text-decoration:none;
+    color:white;
+    background:rgba(0,0,0,0.6);
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.3);
+}
+
+/* BANNER */
+.berkah-container{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    height:85px;
+    background:rgba(0,0,0,0.9);
+    overflow:hidden;
+}
+
+.berkah-track{
+    display:flex;
+    width:max-content;
+    animation:scroll 18s linear infinite;
+}
+
+.berkah-item{
+    display:flex;
+    align-items:center;
+    gap:30px;
+    padding:0 60px;
+}
+
+.berkah-item img{height:55px;}
+
+.berkah-item span{
+    font-size:24px;
+    font-weight:bold;
+    color:gold;
+}
+
+@keyframes scroll{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="btn-back">
+    <a href="index.html" class="back-btn">⬅ Kembali</a>
+</div>
+
+<div class="slider">
+    <div class="slide active" style="background-image:url('bg1.png');"></div>
+    <div class="slide" style="background-image:url('bg2.png');"></div>
+    <div class="slide" style="background-image:url('bg3.png');"></div>
+
+    <div class="overlay"></div>
+
+    <div class="title">
+        <h1>KECAMATAN CURAHDAMI KAB.BONDOWOSO</h1>
+        <p>CURAHDAMI SMART SISTEM</p>
+
+        <div class="menu">
+
+            <a href="kependudukan-kec.html" class="card card-blue">
+                <div class="icon"><i class='bx bx-data'></i></div>
+                Data Kependudukan
+            </a>
+
+            <a href="bantuankec.html" class="card card-green">
+                <div class="icon"><i class='bx bx-donate-heart'></i></div>
+                Data Bantuan
+            </a>
+
+            <a href="kondisikhususkec.html" class="card card-purple">
+                <div class="icon"><i class='bx bx-user-pin'></i></div>
+                Kondisi Khusus
+            </a>
+
+            <a href="produkcapilkec.html" class="card card-orange">
+                <div class="icon"><i class='bx bx-id-card'></i></div>
+                Produkcapil
+            </a>
+
+            <a href="umkmkec.html" class="card card-red">
+                <div class="icon"><i class='bx bx-store'></i></div>
+                Data UMKM
+            </a>
+
+            <a href="akseskec.html" class="card card-cyan">
+                <div class="icon"><i class='bx bx-health'></i></div>
+                Akses Kesehatan
+            </a>
+
+            <a href="infrakec.html" class="card card-yellow">
+                <div class="icon"><i class='bx bx-map'></i></div>
+                Infrastruktur Jalan
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<div class="berkah-container">
+    <div class="berkah-track">
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+        <div class="berkah-item"><img src="berkah.png"><span>BONDOWOSO BERKAH</span></div>
+    </div>
+</div>
+
+<script>
+let slides=document.querySelectorAll('.slide');
+let index=0;
+
+setInterval(()=>{
+    slides[index].classList.remove('active');
+    index=(index+1)%slides.length;
+    slides[index].classList.add('active');
+},3000);
+</script>
+
+</body>
+</html>
